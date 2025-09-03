@@ -34,7 +34,8 @@ public class SecurityConfig {
     private AuthTokenFilter authTokenFilter;
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception{
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
@@ -46,7 +47,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("https://easy-budget-next.vercel.app", "http://localhost:3000"));
+        config.setAllowedOrigins(List.of("https://easybudget-roan.vercel.app", "http://localhost:3000"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true); // Optional: if using cookies or Authorization header
@@ -59,16 +60,19 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable())
-            // for all unauthenticated errors
-            // might need to improve this, now every exception is thrown into this handler
-            // .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(authEntryPointJwt))
-            .sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(authorizeRequests -> authorizeRequests
-            .requestMatchers("/api/auth/**", "/api/test/all").permitAll()  // public for login/signup endpoints
-            .anyRequest().authenticated()                 // others require login
-        );
+                .cors(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                // for all unauthenticated errors
+                // might need to improve this, now every exception is thrown into this handler
+                // .exceptionHandling(exceptionHandling ->
+                // exceptionHandling.authenticationEntryPoint(authEntryPointJwt))
+                .sessionManagement(
+                        sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorizeRequests -> authorizeRequests
+                        .requestMatchers("/api/auth/**", "/api/test/all").permitAll() // public for login/signup
+                                                                                      // endpoints
+                        .anyRequest().authenticated() // others require login
+                );
 
         // Add the JWT Token filter before the UsernamePasswordAuthenticationFilter
         http.addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class);
